@@ -1,3 +1,5 @@
+show_debug_overlay(true)
+
 chitter()
 
 .add("0", "Maklore", 

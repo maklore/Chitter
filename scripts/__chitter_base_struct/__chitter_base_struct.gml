@@ -23,7 +23,7 @@ function __chitter_base_struct(_chitter) constructor {
 	font_swap							= _chitter.__font;
 	
 	line_break							= false;
-
+	
 	offset_x							= 0;
 	offset_y							= 0;
 	offset_x_return_speed				= 0;
@@ -31,6 +31,9 @@ function __chitter_base_struct(_chitter) constructor {
 	
 	hard_stop_frames					= 0;
 	hard_stop_seconds					= 0;
+	
+	rewind								= false;
+	rewind_speed						= 0;
 	
 	scale								= _chitter.__font_scale_base;
 	scale_x								= 1 * _chitter.__font_scale_base;

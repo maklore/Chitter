@@ -20,10 +20,12 @@ function __font_to_spr(_font, _range_min, _range_max) {
 	    surface_set_target(_surf);
 	    repeat (_len) {
 	        draw_clear_alpha(c_black, 0);
+			gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);
 	        draw_text(_draw_w, _draw_h, chr(_ind));
 	        sprite_add_from_surface(_spr_return, _surf, 0, 0, _size, _size, false, false);
 	        _ind++;
 	    }
+		gpu_set_blendmode(bm_normal);
 	    surface_reset_target();
 	    surface_free(_surf);
 	}
