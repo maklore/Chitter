@@ -78,8 +78,6 @@ function __chitter() constructor {
 
 	static __chitter_base = undefined;
 		
-
-	
 	/**
 	Initialises Chitter.
 	*
@@ -163,20 +161,23 @@ function __chitter() constructor {
 
 		var _mod_list   = __text_list_clean(__chitter_base, _text_list);
 		
+		if _text_list == undefined or _mod_list == undefined {
+			__err_list();
+		}
+		
 		var _list_size   = ds_list_size(_queue.__string_list);
 		
 		ds_list_add(_queue.__grid, ds_grid_create(string_length(__string_current) + 1, __chitter_char.length));
 		ds_list_add(_queue.__part_id, ds_list_create());
-		
-		if _text_list == undefined or _mod_list == undefined {
-			__err_list();
-		}
 	
 		__text_gridify(_queue.__grid[| _list_size], _speaker_name, _speaker_sprite, __string_current);
 		__text_modify(_queue.__grid[| _list_size], _queue.__part_id[| _list_size], _mod_list);
 
 		ds_list_add(_queue.__string_list, __string_current);
-			
+		
+		_queue.__list_length = _list_size;
+		_queue.__list_current = -1;
+		
 		__string_length = 0;
 		__string_current = "";
 		
@@ -187,9 +188,10 @@ function __chitter() constructor {
 	}
 	
 	/**
-	Sends the modified string from the queue to be drawn, and removes it from the queue.
+	Sends the modified string from the queue to be drawn, and ends the dialogue after reaching the end of the queue, resetting it.
 	
-	Returns -1 if there are no more strings in the queue.
+	Returns -2 if there are no more strings in the queue.
+	Returns -1 if the queue is reset
 	Returns 0 if typewriter skip is triggered.
 	Returns 1 if new string is sent to draw.
 	*
@@ -200,20 +202,21 @@ function __chitter() constructor {
 		if !struct_exists(__chitter_queue, _id) {
 			__err_id(_id);
 		}
-
+		
 		var __queue = __chitter_queue[$ _id];
+		
+		if !struct_exists(__queue, "__grid") {
+			return -2;	
+		}
+		
+		var __queue_length = ds_list_size(__queue.__grid);
 		
 		if __rewind {
 			__rewind = false;
 			__rewind_speed = 0;
 			__rewinded = 0;	
 		}
-		
-		if __write_pos >= __string_length and ds_list_size(__queue.__string_list) == 0 {
-			__next = false;
-			return -1;
-		}
-		
+				
 		//Delete previous particles safely.
 		if __write_pos >= __string_length and ds_list_size(__queue.__string_list) < ds_list_size(__queue.__part_id) {
 			var _i = 0;
@@ -236,31 +239,76 @@ function __chitter() constructor {
 			
 		}
 		
+		__queue.__list_current = __queue.__list_current < __queue.__list_length ? __queue.__list_current + 1 : -1;
+		
+		if __queue.__list_current == -1 {
+			__next = false;
+			return -1;	
+		}
+		
 		__next = true;
 		__draw_mods = true;
 		__write_pos = 0;
 		__string_pos = 0;
 		__floor_pos = 0;
-		__string_draw = "";	
+		__string_draw = "";
 		
 		//Fetch oldest data from queue.
-		__string_length = string_length(__queue.__string_list[| 0]);
-		__string_count = __string_length - string_count(chr(32), __queue.__string_list[| 0]);
+		__string_length = string_length(__queue.__string_list[| __queue.__list_current]);
+		__string_count = __string_length - string_count(chr(32), __queue.__string_list[| __queue.__list_current]);
 		
-		ds_grid_copy(__grid, __queue.__grid[| 0]);
+		ds_grid_copy(__grid, __queue.__grid[| __queue.__list_current]);
 
-		__part_id = __queue.__part_id[| 0];
-
-		//Delete oldest data from queue.
-		ds_list_delete(__queue.__string_list, 0);
-		
-		//Delete grid from memory before deleting the ds_list
-		ds_grid_destroy(__queue.__grid[| 0])
-		
-		ds_list_delete(__queue.__grid, 0);
+		__part_id = __queue.__part_id[| __queue.__list_current];
 		
 		return 1;
 	};
+	
+	/**
+	Removes all dialogue from the queue ID.
+	*
+	@param {string} _id Queue ID.
+	*/
+	static queue_clear = function(_id) {
+		
+		var __queue = __chitter_queue[$ _id];
+		
+		var _i = 0;
+		var _part_count = ds_list_size(__queue.__part_id[| 0]);
+		repeat _part_count {
+			part_type_destroy(__queue.__part_id[| 0][| _i]);
+			_i++;
+		}
+		
+		ds_list_destroy(__queue.__part_id);
+		ds_list_destroy(__queue.__string_list);
+		var _grid_count = ds_list_size(__queue.__grid);
+		_i = 0;
+		repeat _grid_count {
+			ds_grid_destroy(__queue.__grid[| _i]);
+			_i++;
+		}
+		
+		ds_list_destroy(__queue.__grid);
+		
+		struct_remove(__queue, "__grid");
+		struct_remove(__queue, "__part_id");
+		struct_remove(__queue, "__string_list");
+		struct_remove(__queue, "__list_current");
+		struct_remove(__queue, "__list_length");
+		
+	}
+	
+	/**
+	Ends the dialogue and resets it.
+	*
+	@param {string} _id Queue ID.
+	*/
+	static queue_reset = function(_id) {
+		var __queue = __chitter_queue[$ _id];
+		__queue.__list_current = -1;
+		__next = false;
+	}
 	
 	/**
 	Returns true if queue is empty.
@@ -272,12 +320,13 @@ function __chitter() constructor {
 		if !struct_exists(__chitter_queue, _id) {
 			__err_id(_id);
 		}
+		
 		var __queue = __chitter_queue[$ _id];
 
 		return (ds_list_size(__queue.__string_list) == 0);
 
 	}
-
+		
 	/**
 	Returns current active speaker name set in .add() or added through modifier tags, else returns 0.
 	*/
