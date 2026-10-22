@@ -74,7 +74,7 @@ function __chitter() constructor {
 			return string_length(_next) - string_length(_current);
 	});
 	
-	delete __chitter_premod_name;
+	__chitter_premod_name = "";
 
 	static __chitter_base = undefined;
 		

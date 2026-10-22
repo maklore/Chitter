@@ -33,4 +33,4 @@ It's just a bit [SDF_fuzzy_text, part_id : 0, part_draw_text, PART_freezing]cold
 .add("0", "instructioninstruction", 
 "...", spr_instructioninstruction)
 
-//chitter().next("0");
+chitter().next("0");
