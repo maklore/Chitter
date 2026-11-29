@@ -8,4 +8,4 @@ Calling the queue ID from the queue draws the modified string to the screen!
 
 ![](https://github.com/maklore/Chitter/blob/master/gifs/burn.gif) ![](https://github.com/maklore/Chitter/blob/master/gifs/insanity.gif)
 
-Please do check out the [wiki](https://github.com/maklore/Chitter/wiki) !
+See the [Basic Setup](https://github.com/maklore/Chitter/wiki/Basic-setup), and also please do check out the [wiki](https://github.com/maklore/Chitter/wiki) !
