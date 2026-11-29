@@ -29,7 +29,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.0.0.16",
+    "IDEVersion":"2026.1.1.34",
   },
   "name":"Chitter",
   "resources":[
@@ -60,7 +60,6 @@
     {"id":{"name":"Chitter_text_replace","path":"scripts/Chitter_text_replace/Chitter_text_replace.yy",},},
     {"id":{"name":"Chitter","path":"scripts/Chitter/Chitter.yy",},},
     {"id":{"name":"macro","path":"scripts/macro/macro.yy",},},
-    {"id":{"name":"sound_example_2","path":"sounds/sound_example_2/sound_example_2.yy",},},
     {"id":{"name":"sound_example","path":"sounds/sound_example/sound_example.yy",},},
     {"id":{"name":"spr_blovarsk","path":"sprites/spr_blovarsk/spr_blovarsk.yy",},},
     {"id":{"name":"spr_germ","path":"sprites/spr_germ/spr_germ.yy",},},

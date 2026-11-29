@@ -1,5 +1,5 @@
 var _x = display_get_gui_width() * 0.01;
-var _y = display_get_gui_height() * 0.55;
+var _y = display_get_gui_height() * 0.45;
 
 chitter().draw(_x, _y);
 

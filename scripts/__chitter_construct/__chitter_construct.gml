@@ -83,10 +83,11 @@ function __chitter() constructor {
 	*
 	@param {ASSET.GMFont} _fontASSET Base font.
 	@param {Constant.colour or Real} _fontColour Base font colour.
+	@param {real} _write_speed Base string character write speed per frame. Default is 12;
 	@param {ASSET.GMSound} _sound Base sound.
 	@param {Bool} _fontDrawEach Set to true if using a non monospace font and/or using font_swap tag.
 	*/
-	static initialise = function(_fontASSET, _fontColour, _soundASSET = undefined, _fontDrawEach = false) {
+	static initialise = function(_fontASSET, _fontColour, _write_speed = 12, _soundASSET = undefined, _fontDrawEach = false) {
 
 		//Init base.
 		__font					 = _fontASSET;
@@ -126,7 +127,7 @@ function __chitter() constructor {
 		__font_sprite = __font_sprite_struct[$ __font_name];		
 		
 		__chitter_base = new __chitter_base_struct(self);
-		
+		__chitter_base.write_speed = _write_speed;
 	}
 		
 	/**
@@ -242,6 +243,7 @@ function __chitter() constructor {
 		__queue.__list_current = __queue.__list_current < __queue.__list_length ? __queue.__list_current + 1 : -1;
 		
 		if __queue.__list_current == -1 {
+			
 			__next = false;
 			return -1;	
 		}
@@ -252,7 +254,7 @@ function __chitter() constructor {
 		__string_pos = 0;
 		__floor_pos = 0;
 		__string_draw = "";
-		
+
 		//Fetch oldest data from queue.
 		__string_length = string_length(__queue.__string_list[| __queue.__list_current]);
 		__string_count = __string_length - string_count(chr(32), __queue.__string_list[| __queue.__list_current]);
@@ -359,7 +361,7 @@ function __chitter() constructor {
 	}
 	
 	/**
-	Draws the active modified string.
+	Draws the active modified string. Returns true if reached end of string, else false.
 	*
 	@param {real} _x X position of modified string to be drawn.
 	@param {real} _y Y position of modified string to be drawn.
@@ -446,13 +448,14 @@ function __chitter() constructor {
 						if (__floor_pos < __string_length or __chitter_sound_on_end_indicator) and (_char != chr(32) or __chitter_sound_on_empty_char) {
 							
 							var _index		= __grid[# __string_pos, __chitter_char.sound_index];
-							var _priority	= __grid[# __string_pos, __chitter_char.sound_priority];
-							var _loops		= __grid[# __string_pos, __chitter_char.sound_loop];
-							var _gain		= __grid[# __string_pos, __chitter_char.sound_gain_random]   ? random_range(__grid[# __string_pos, __chitter_char.sound_gain_low],   __grid[# __string_pos, __chitter_char.sound_gain_high])   : __grid[# __string_pos, __chitter_char.sound_gain];
-							var _offset		= __grid[# __string_pos, __chitter_char.sound_offset_random] ? random_range(__grid[# __string_pos, __chitter_char.sound_offset_low], __grid[# __string_pos, __chitter_char.sound_offset_high]) : __grid[# __string_pos, __chitter_char.sound_offset];
-							var _pitch		= __grid[# __string_pos, __chitter_char.sound_pitch_random]  ? random_range(__grid[# __string_pos, __chitter_char.sound_pitch_low],  __grid[# __string_pos, __chitter_char.sound_pitch_high])  : __grid[# __string_pos, __chitter_char.sound_pitch];
-							var _mask		= __grid[# __string_pos, __chitter_char.sound_listener_mask];
-							if _index > 0 {
+							
+							if _index != undefined {
+								var _priority	= __grid[# __string_pos, __chitter_char.sound_priority];
+								var _loops		= __grid[# __string_pos, __chitter_char.sound_loop];
+								var _gain		= __grid[# __string_pos, __chitter_char.sound_gain_random]   ? random_range(__grid[# __string_pos, __chitter_char.sound_gain_low],   __grid[# __string_pos, __chitter_char.sound_gain_high])   : __grid[# __string_pos, __chitter_char.sound_gain];
+								var _offset		= __grid[# __string_pos, __chitter_char.sound_offset_random] ? random_range(__grid[# __string_pos, __chitter_char.sound_offset_low], __grid[# __string_pos, __chitter_char.sound_offset_high]) : __grid[# __string_pos, __chitter_char.sound_offset];
+								var _pitch		= __grid[# __string_pos, __chitter_char.sound_pitch_random]  ? random_range(__grid[# __string_pos, __chitter_char.sound_pitch_low],  __grid[# __string_pos, __chitter_char.sound_pitch_high])  : __grid[# __string_pos, __chitter_char.sound_pitch];
+								var _mask		= __grid[# __string_pos, __chitter_char.sound_listener_mask];
 								audio_play_sound(_index, _priority, _loops, _gain, _offset, _pitch);
 							}
 						}
@@ -1403,7 +1406,9 @@ function __chitter() constructor {
 				
 			}
 		}
-	
+		
+		//Returns if string is complete
+		return __write_pos < __string_length;
 	};
 		
 	/// @ignore
@@ -1952,69 +1957,11 @@ function __chitter() constructor {
 	
 	/// @ignore
 	static __auto_next = function(_id) {
-	
-		if !struct_exists(__chitter_queue, _id) {
-			__err_id(_id);
-		}
+		
+		__write_pos = __string_length;
 
-		var __queue = __chitter_queue[$ _id];
-		
-		if __rewind {
-			__rewind = false;
-			__rewind_speed = 0;
-			__rewinded = 0;	
-		}
+		next(_id);
 
-		if __write_pos >= __string_length and ds_list_size(__queue.__string_list) == 0 {
-			__next = false;
-			return -1;
-		}
-		
-		
-		//If position is less than length, draw the rest.
-		if __write_pos < __string_length {
-			__write_pos = __string_length;
-			
-			__text_skip_typewriter();
-			__next = true;
-						
-		}
-		
-		//Delete previous particles safely.
-		if __write_pos >= __string_length and ds_list_size(__queue.__string_list) < ds_list_size(__queue.__part_id) {
-			var _i = 0;
-			var _part_count = ds_list_size(__queue.__part_id[| 0]);
-			repeat _part_count {
-				part_type_destroy(__queue.__part_id[| 0][| _i]);
-				_i++;
-			}
-			ds_list_delete(__queue.__part_id, 0);
-		}
-		
-		__next = true;
-		__draw_mods = true;
-		__write_pos = 0;
-		__string_pos = 0;
-		__floor_pos = 0;
-		__string_draw = "";	
-		
-		//Fetch oldest data from queue.
-		__string_length = string_length(__queue.__string_list[| 0]);
-		__string_count = __string_length - string_count(chr(32), __queue.__string_list[| 0]);
-		
-		ds_grid_copy(__grid, __queue.__grid[| 0]);
-
-		__part_id = __queue.__part_id[| 0];
-
-		//Delete oldest data from queue.
-		ds_list_delete(__queue.__string_list, 0);
-		
-		//Delete grid from memory before deleting the ds_list
-		ds_grid_destroy(__queue.__grid[| 0])
-		
-		ds_list_delete(__queue.__grid, 0);
-		
-		return 1;
 	};
 	
 }

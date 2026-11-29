@@ -1,8 +1,4 @@
-show_debug_overlay(true)
-
-chitter()
-
-.add("0", "Maklore", 
+chitter().add("0", "Maklore", 
 @"Hi and welcome to [part_id : 0, PART_light_rainbow_mush]Chitter[]![wait_seconds : 1.5] []
 Please do read the wiki at Github!
 
